@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>ワロタ商店建築費計算機</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #ffffff;
+        --label-bg: #fbe3ee;
+        --ink: #33222b;
+        --ink-strong: #241219;
+        --muted: #7a5b68;
+        --line: #d9a7bd;
+        --pink: #e583ab;
+        --pink-strong: #bf4479;
+        --danger: #b23a24;
+        --font: "Yu Gothic UI", "Yu Gothic", "游ゴシック体", YuGothic, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font);
+        font-size: 15px;
+        line-height: 1.45;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .wrap { max-width: 590px; margin: 0; padding: 10px 12px 16px; }
+      h1 {
+        margin: 0 0 10px;
+        font-size: clamp(17px, 4.5vw, 20px);
+        line-height: 1.3;
+        font-weight: 800;
+        letter-spacing: .03em;
+        color: var(--ink-strong);
+      }
+      .tables {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        align-items: start;
+      }
+      .col { min-width: 0; }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1px solid var(--line);
+        table-layout: fixed;
+      }
+      th, td {
+        border: 1px solid var(--line);
+        padding: 6px 8px;
+        vertical-align: middle;
+        text-align: left;
+        font-size: 14px;
+        font-weight: 400;
+      }
+      th {
+        width: 88px;
+        background: var(--label-bg);
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+      td { font-variant-numeric: tabular-nums; }
+      .val { font-weight: 700; color: var(--ink-strong); overflow-wrap: anywhere; }
+      .val.pink { color: var(--pink-strong); }
+      input[type="text"] {
+        width: 48px;
+        height: 26px;
+        padding: 1px 4px;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        text-align: left;
+        color: var(--ink-strong);
+        background: #ffffff;
+        border: 1px solid #e8aec8;
+        border-radius: 0;
+        font-variant-numeric: tabular-nums;
+      }
+      input[type="text"]:focus { outline: none; }
+      input.wide { width: 80px; max-width: calc(100% - 18px); }
+      .unit { margin-left: 5px; font-size: 13px; color: var(--muted); }
+      .prefix { margin-right: 5px; font-size: 13px; color: var(--muted); }
+      .note {
+        margin: 6px 2px 0;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--danger);
+      }
+      .note[hidden] { display: none; }
+      footer {
+        margin-top: 3px;
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+      footer p { margin: 0; }
+      footer a { color: var(--pink-strong); font-weight: 700; }
+      @media (max-width: 560px) {
+        .wrap { padding-left: 10px; padding-right: 10px; }
+        .tables { gap: 6px; }
+        th { width: 60px; padding: 5px; font-size: 12px; line-height: 1.3; }
+        td { padding: 5px; font-size: 13px; }
+        input[type="text"] { width: 38px; font-size: 12.5px; }
+        input.wide { width: 62px; }
+        .prefix { margin-right: 2px; font-size: 12.5px; }
+        .note { font-size: 11.5px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>ワロタ商店建築費計算機</h1>
+
+      <div class="tables">
+      <div class="col">
+      <table>
+        <tbody>
+          <tr>
+            <th><label for="budgetLv">目標レベル</label></th>
+            <td><input type="text" id="budgetLv" value="1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" /></td>
+          </tr>
+          <tr>
+            <th><label for="budget">予算</label></th>
+            <td><span class="prefix">¥</span><input type="text" class="wide" id="budget" value="0" inputmode="numeric" pattern="[0-9]*" autocomplete="off" /></td>
+          </tr>
+          <tr>
+            <th>建てられる軒数</th>
+            <td><span class="val pink" id="budgetCount">0軒</span></td>
+          </tr>
+          <tr>
+            <th>使う金額</th>
+            <td><span class="val" id="budgetUsed">¥0</span></td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+
+      <div class="col">
+      <table>
+        <tbody>
+          <tr>
+            <th><label for="targetLv">目標レベル</label></th>
+            <td><input type="text" id="targetLv" value="1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" /></td>
+          </tr>
+          <tr>
+            <th><label for="count">軒数</label></th>
+            <td><input type="text" id="count" value="1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" /></td>
+          </tr>
+          <tr>
+            <th>1軒あたり</th>
+            <td><span class="val" id="bPer">¥1,000</span></td>
+          </tr>
+          <tr>
+            <th>合計</th>
+            <td><span class="val pink" id="grandTotal">¥1,000</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="note" id="capNote" hidden>所持金の上限 ¥2,147,483,647 を超えています。一度には払えません。</p>
+      <footer>
+        <p><a href="https://Maybe319mgmg.github.io/warota-simulator/" target="_blank" rel="noopener">ワロタ村収益シミュレーター</a></p>
+      </footer>
+      </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        var MONEY_CAP = 2147483647;
+
+        function yen(n) { return '¥' + Math.round(n).toLocaleString('ja-JP'); }
+        function num(el, fallback) {
+          /* 空欄（タップで消した直後）は元の値で計算を維持する */
+          var raw = el.value === '' ? (el.dataset.prev || '') : el.value;
+          var v = parseFloat(raw);
+          return isFinite(v) ? v : (fallback || 0);
+        }
+        function clampInt(v, min, max) {
+          v = Math.floor(v);
+          if (v < min) v = min;
+          if (v > max) v = max;
+          return v;
+        }
+
+        /* 1² + 2² + … + n² */
+        function sumSq(n) {
+          if (n <= 0) return 0;
+          return n * (n + 1) * (2 * n + 1) / 6;
+        }
+
+        /* 新規建築から目標レベル target まで、1軒分。
+           建築費 ¥1,000、Lv k→k+1 は ¥2,000 × k² */
+        function costPer(target) {
+          return 1000 + 2000 * sumSq(target - 1);
+        }
+
+        function recalc() {
+          var target = clampInt(num(document.getElementById('targetLv'), 1), 1, 999);
+          var count = Math.max(0, Math.floor(num(document.getElementById('count'), 0)));
+          var budget = Math.max(0, Math.floor(num(document.getElementById('budget'), 0)));
+
+          var per = costPer(target);
+          var total = per * count;
+
+          document.getElementById('bPer').textContent = yen(per);
+          document.getElementById('grandTotal').textContent = yen(total);
+          document.getElementById('capNote').hidden = total <= MONEY_CAP;
+
+          /* 予算から逆算（下側専用の目標レベルで独立計算） */
+          var budgetTarget = clampInt(num(document.getElementById('budgetLv'), 1), 1, 999);
+          var budgetPer = costPer(budgetTarget);
+          var canBuild = Math.floor(budget / budgetPer);
+          var used = canBuild * budgetPer;
+          document.getElementById('budgetCount').textContent =
+            canBuild.toLocaleString('ja-JP') + '軒';
+          document.getElementById('budgetUsed').textContent = yen(used);
+        }
+
+        /* タップ／フォーカスで値を消して上書き、空欄で離れたら元の値に戻す */
+        var inputs = document.querySelectorAll('input[type="text"]');
+        for (var i = 0; i < inputs.length; i++) {
+          (function (el) {
+            el.addEventListener('focus', function () {
+              el.dataset.prev = el.value;
+              el.value = '';
+            });
+            el.addEventListener('input', function () {
+              el.value = el.value
+                .replace(/[０-９]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); })
+                .replace(/[^0-9]/g, '');
+            });
+            el.addEventListener('blur', function () {
+              if (el.value === '') {
+                el.value = el.dataset.prev || '';
+              }
+              recalc();
+            });
+          })(inputs[i]);
+        }
+
+        document.addEventListener('input', recalc);
+        document.addEventListener('change', recalc);
+
+        recalc();
+      })();
+    </script>
+  </body>
+</html>
